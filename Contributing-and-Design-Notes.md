@@ -2,6 +2,16 @@
 
 How the checkout is laid out, how to write a script that lives here, and what does not belong.
 
+## Keeping this manual current
+
+The README is the overview and this wiki is the manual, and the two live apart: a wiki is its own repository and takes
+no pull requests. So a change to what a script does, to a `project.toml` key, a hook or a skill is not finished until
+the page that describes it says the same. Change the code and the page in the same sitting, and name the page in the
+pull request.
+
+The wiki is cloned with `git clone git@github.com:Istarlabs/devscripts.wiki.git`. Its default branch is `master`, and
+a push goes straight to it. The README links the pages and does not repeat them.
+
 ## Layout
 
 ```

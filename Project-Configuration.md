@@ -38,7 +38,13 @@ install_root = "~/.local"           # becomes CMAKE_INSTALL_PREFIX
 # generator = "Ninja"               # only used on a fresh cache; Ninja when it is installed
 # configure_args = ["-DWITH_X=ON"]
 # binary_path = "bin/mydialog"       # when `run` cannot find it under build/
+# sanitize = true                   # a reader of files from outside: `verify` also runs the tests under ASan + UBSan
+# sanitize_suppressions = "Scripts/lsan.supp"   # leaks that are not the project's (a Qt or KDE library's own)
 [cpp.service_menu]                  # same shape as rust's
+[cpp.fuzz]                          # `cpp.py fuzz`: libFuzzer over CMake targets the project defines
+# targets = ["fuzz_reader"]         # CMake target names
+# option = "BUILD_FUZZING"          # the CMake option that adds them (default BUILD_FUZZING)
+# seeds_dir = "fuzz/seeds"          # read-only seeds, one folder per target; what the fuzzer finds stays in build/fuzz
 
 [rpm]                               # rpm.py: a package for an ssh-reachable RPM repository, any language (docstring has every key)
 name = "gputaskman"

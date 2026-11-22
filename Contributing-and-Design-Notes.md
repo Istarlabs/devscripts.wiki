@@ -68,6 +68,21 @@ project's own translation units, counts a header's finding once rather than once
 says how many `NOLINT` it honoured — a wrong file pattern and a clean tree both print nothing from
 `run-clang-tidy` itself, and only the counts tell them apart.
 
+**`cpp.py sanitize` and `cpp.py fuzz` exist because C++ lets a reader write where it does not own.** A Rust compiler
+rules out reading or writing outside an object; what is left there is logic. In C++ a header's count that wraps in
+32 bits, a size the file chose, a signed overflow are the program's to get right, and the toolchain has to check
+them. `sanitize` builds the project a second time in `<build_dir>/sanitize` with ASan, UBSan and LeakSanitizer and runs
+ctest there; `[cpp] sanitize = true` makes `verify` do it (off by default: a second full build, and a GUI or KDE
+project needs a suppression file for the leaks that are not its own first). `fuzz` is libFuzzer with the sanitizers,
+over targets the project defines; it is not in `verify` because it runs for as long as it is given.
+
+They do different jobs. The sanitizer run over the existing tests finds nothing a test does not feed it, so what it
+adds is that a test of a hostile input *fails* where it would pass by luck (istar-truckdata: with a bug put back,
+ctest passed 3/3 and the sanitizer run failed on a heap-buffer-overflow), and that undefined behaviour on the
+ordinary paths shows. New bugs are the fuzzer's. A fuzz target that has never found anything proves little: put a
+known bug back once and see that it does. A purely random count missed a wrapping product for 90 s; derived from the
+honest one, the same target found it in 6.
+
 **Never `sys.path.insert(0, SCRIPTS)` to reach a sibling script.** In a project that uses this
 checkout `Scripts/` holds *shims*, so that import runs one as `__main__` against the current
 command's argv — `rust.py verify` died on `spdx.py: invalid choice: 'verify'` exactly that way. The

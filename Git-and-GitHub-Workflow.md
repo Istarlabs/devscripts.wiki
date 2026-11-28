@@ -31,6 +31,17 @@ python3 Scripts/repo.py land                  # master fast-forwards to this bra
 It refuses a dirty tree, a branch with nothing master lacks, and a branch master has moved past (`sync`
 first). Fast-forward only: nothing is rewritten and nothing is merged behind your back.
 
+## The `.devscripts` submodule
+
+A project others clone carries devscripts as a submodule (`install.py --submodule`). This machine runs
+`~/dev/tools/devscripts` first, so the submodule ages without anything breaking locally - only a contributor
+or CI notices. On a branch:
+
+```bash
+python3 Scripts/repo.py devscripts            # .devscripts to the newest devscripts, staged; says how far it moved
+python3 Scripts/repo.py commit --file msg.md
+```
+
 ## Before a repository goes public
 
 ```bash

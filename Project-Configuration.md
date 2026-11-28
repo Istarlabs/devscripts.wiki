@@ -93,6 +93,12 @@ key_password_file = "~/.config/mlib-signing/key-password"
 # qt_host_path = "/usr"                  # the host Qt for the cross build; qt_host_cmake_dir is found under lib64
 # prefix = "~/CraftRoot"                 # where KF6 etc. built for Android live (CMAKE_PREFIX_PATH, ECM roots)
 # sdk, ndk, build_type, configure_args   # sdk/ndk default to the environment, then ~/Android/Sdk and its newest NDK
+# Pairing a phone for wireless debugging: `dotnet.py android pair --address HOST:PAIRING-PORT --code CODE`
+
+[godot.signing]                     # godot.py `export --release`; `keystore --release` creates both files
+keystore = "~/.config/kgames-signing/kgames.keystore"
+alias = "kgames"
+password_file = "~/.config/kgames-signing/password"   # store and key share it (PKCS12); handed to Godot by environment
 
 [localization]                      # .NET: gen_resx.py, translations.py
 resources_project = "..."

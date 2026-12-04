@@ -1,6 +1,6 @@
 # Languages and toolchains
 
-Rust scripts, PHP and JavaScript/TypeScript projects, and Firefox browser extensions.
+Rust scripts, Godot (C#) projects, PHP and JavaScript/TypeScript projects, and Firefox browser extensions.
 
 ## Rust scripts
 
@@ -17,6 +17,43 @@ python3 Scripts/rust.py script NAME --release    # the optimised build, for one 
 A debug build by default: a script runs once or twice, and rust-script's optimised build costs more compile
 time than it saves. Dependencies go in the script's own `//! ```cargo` manifest block. Needs `rust-script` on
 the PATH (`cargo install rust-script`).
+
+## Godot (C#)
+
+`godot.py` (`[godot]`) is the one entry point for a Godot 4 project with C#. It finds the editor itself (`[godot] binary`,
+else `godot` on the PATH, else the newest `~/dev/tools/godot/**/Godot*mono*.x86_64`) and filters the editor's
+progress bars and colours out of what it prints:
+
+```bash
+python3 Scripts/godot.py import                  # headless import: .godot/, .uid files, models
+python3 Scripts/godot.py build                   # dotnet build of the solution (C# compile check)
+python3 Scripts/godot.py run                     # start the main scene (needs a display)
+python3 Scripts/godot.py frames --frames 60 --keys "5:+D,40:-D,45:7"   # render frames with simulated keys
+python3 Scripts/godot.py export [--release]      # the preset's package; Android gets its version from git first
+python3 Scripts/godot.py desktop | rpm           # Linux release into ~/.local, or an rpm under /usr
+python3 Scripts/godot.py doctor | templates | keystore | pair | devices | install | logs   # Android
+```
+
+### Checking a scene without anyone at the keyboard
+
+`frames` renders the running scene to `build/frames/f00000000.png`, `f00000001.png`, … through Godot's movie writer,
+so a look, an animation or a movement can be checked by reading the pictures - by a person or by Claude Code.
+Keys are simulated per frame:
+
+| `--keys` item | Meaning |
+| --- | --- |
+| `5:+D` | D held down from frame 5 |
+| `40:-D` | D released at frame 40 |
+| `45:7` | 7 tapped at frame 45 (released one frame later) |
+
+Key names are Godot's (`D`, `Shift`, `Left`, `Escape`, `F1`, `7`); an unknown one ends the run with a non-zero exit
+that names it. The keys arrive as physical keys, so they hit the same place on any layout. `--frames` (60) and
+`--fps` (30) set the length, `--scene` another `res://` scene than `run/main_scene`, and `--out` another folder
+under the repository.
+
+It needs a display: the movie writer renders through the real window, which shows briefly. `--out` is emptied
+before each run, so it refuses a folder holding anything but earlier frames. `godot.test.py` checks the
+`--keys` parser.
 
 ## PHP and JavaScript / TypeScript / Vue
 

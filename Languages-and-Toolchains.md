@@ -1,6 +1,7 @@
 # Languages and toolchains
 
-Rust scripts, Godot (C#) projects, PHP and JavaScript/TypeScript projects, and Firefox browser extensions.
+Rust scripts and the dependency licence list, Godot (C#) projects, PHP and JavaScript/TypeScript projects, and
+Firefox browser extensions.
 
 ## Rust scripts
 
@@ -17,6 +18,20 @@ python3 Scripts/rust.py script NAME --release    # the optimised build, for one 
 A debug build by default: a script runs once or twice, and rust-script's optimised build costs more compile
 time than it saves. Dependencies go in the script's own `//! ```cargo` manifest block. Needs `rust-script` on
 the PATH (`cargo install rust-script`).
+
+## Rust: the dependency licence list
+
+An application that shows its dependencies' licences (an About page, a "third-party licences" dialog) reads them
+from a JSON file in the repository. `[rust] licenses = "app_licenses.json"` names it:
+
+```bash
+python3 Scripts/rust.py licenses                  # write it: every dependency of the host build, dev-dependencies left out
+python3 Scripts/rust.py licenses --check          # only say whether it is stale
+```
+
+It runs `cargo license` (`cargo install cargo-license`) and writes its JSON indented, so the file diffs line by line.
+With the key set, `rust.py verify` runs the check too and fails while the file is stale, so a new or updated crate
+cannot ship with an old list.
 
 ## Godot (C#)
 
@@ -52,8 +67,8 @@ that names it. The keys arrive as physical keys, so they hit the same place on a
 under the repository.
 
 It needs a display: the movie writer renders through the real window, which shows briefly. `--out` is emptied
-before each run, so it refuses a folder holding anything but earlier frames. `godot.test.py` checks the
-`--keys` parser.
+before each run, so it refuses a folder holding anything but earlier frames. A `.gdignore` in that folder keeps
+the editor from importing the frames as textures. `godot.test.py` checks the `--keys` parser.
 
 ## PHP and JavaScript / TypeScript / Vue
 

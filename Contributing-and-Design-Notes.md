@@ -19,12 +19,13 @@ devscripts/
 ├── install.py  system.py                            typed by hand, so they stay at the top
 ├── script_args.py                                    imported by scripts outside the checkout (`import script_args`)
 ├── shared/                                           what a project's shims point at
-│   ├── lib/      project.py  gitdiff.py  servicemenu.py  android.py     imported, never run
+│   ├── lib/      project.py  gitdiff.py  servicemenu.py  android.py  kdelibs.py     imported, never run
 │   ├── build/    dotnet.py  rust.py  cpp.py  godot.py  php.py  web.py  browser_extension.py  deploy.py  rpm.py
 │   ├── repo/     repo.py  find.py  spdx.py  graph.py  logs.py
 │   ├── data/     db.py  gen_db_init_delta.py  verify_db_init.py
 │   └── l10n/     i18n.py  gen_resx.py  translations.py
 ├── ops/          server.py                           a server over ssh, not a project
+│   └── rpm-repo/ publish.sh                          runs on the server of an RPM repository (see RPM packages)
 └── hooks/  skills/  claude/  templates/  Scripts/
 ```
 
@@ -56,6 +57,11 @@ parses Rust itself and its default keywords already name gettext-rs' functions, 
 to keep there. The other half a Rust project misses is `ki18n_install(po)`: cargo installs a binary
 and nothing else, so `rust.py install` compiles each `.po` into
 `<install_root>/share/locale/<lang>/LC_MESSAGES/<domain>.mo`.
+
+`flavour = "slint"` is the third: xgettext does not know Slint, so the `@tr()` calls go through Slint's own
+`slint-tr-extractor`, and the `.po` files sit where Slint bundles them from (`po_subdir = "LC_MESSAGES"`). A Slint
+app whose Rust side has messages of its own lists both (`flavour = ["slint", "rust"]`): each flavour reads its own
+files and the results become one `.pot`, so a translator has one file per language.
 
 **`cpp.py verify` builds clean by default.** A compiler replays nothing: an incremental build that
 recompiles nothing prints no warnings, and "0 warnings" out of a build that did no work is the kind

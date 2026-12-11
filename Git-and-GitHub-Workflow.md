@@ -15,8 +15,13 @@ python3 Scripts/repo.py test-branch test/x a b --carry   # one branch carrying s
                                               # --carry builds it although untracked files lie about
 ```
 
-`sync` merges rather than rebases, so nothing already pushed is rewritten, and it ignores files nobody
-has added. A test branch stays local and is thrown away with `--recreate`; a conflict resolved by hand
+On a branch, `sync` merges rather than rebases, so nothing already pushed is rewritten, and it ignores files
+nobody has added. **On the main branch itself** it rebases instead, and only the commits not pushed yet: a
+repository that is committed to on its main branch directly (a GitHub wiki, which takes no pull requests) is
+rejected at the push once the remote moved on, and putting the local commits on top of `origin` is what lets
+the push through. A conflict aborts that rebase and names the files; the branch stays as it was.
+
+A test branch stays local and is thrown away with `--recreate`; a conflict resolved by hand
 on it is lost with it.
 
 ## A change that skips the pull request
@@ -42,6 +47,9 @@ python3 Scripts/repo.py devscripts            # .devscripts to the newest devscr
 python3 Scripts/repo.py commit --file msg.md
 ```
 
+Another repository as a submodule (a library the project builds against) is `repo.py submodule-add URL PATH`,
+also staged and left for the next commit.
+
 ## Before a repository goes public
 
 ```bash
@@ -52,6 +60,16 @@ Both places, because a secret deleted from the tree is still readable in the his
 are the ones a commit would take - tracked and new, ignored ones left out - so `build/`, `target/` and
 `obj/` are not read. Secrets are redacted; one line per finding, exit 1 when there is one. Needs
 `gitleaks` (`sudo dnf install gitleaks`).
+
+The switch itself is `repo.py visibility public` (`private` the other way, no argument shows the current one,
+`--repo OWNER/NAME` another repository). Going public runs `leaks` first and refuses on a finding, so the check
+cannot be forgotten.
+
+## Comments
+
+`repo.py comment 210 --file c.md` comments on an issue or a pull request. A comment already posted is changed with
+`comment-edit URL --file c.md` and removed with `comment-delete URL`; both take the comment's id or its
+`...#issuecomment-<id>` link. `comment-delete` prints what the comment said before it goes, since GitHub keeps no copy.
 
 ## CI
 

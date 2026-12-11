@@ -38,7 +38,8 @@ sudo dnf install ~/.cache/devscripts/rpm/istar-gamescripts-*.rpm
 - **`--recursive`** brings devscripts along as the `.devscripts` submodule, which is where `Scripts/rpm.py`
   finds the real script. A clone made without it: `git submodule update --init`.
 - **No `--depth 1`.** The version is `x.y` from the project's version file and the number of commits as `.z`
-  (a `Cargo.toml` `x.y.0`, a CMake `VERSION x.y`), so a shallow clone gets a wrong version.
+  (a `Cargo.toml` `x.y.0`, a CMake `VERSION x.y`, a `.csproj` without `<Version>` through Nerdbank.GitVersioning's
+  `version.json`), so a shallow clone gets a wrong version.
 - **The release is a timestamp** (`0.1.5-202611301931`), so each build is newer than the one before and
   `dnf upgrade` / `dnf install` of the next one replaces it.
 - `python3 Scripts/rpm.py spec` prints the spec without building; `rpm -qpl <file>.rpm` lists what the package
@@ -62,6 +63,9 @@ a CMake project lists what it wrote in `build/install_manifest.txt` (`python3 Sc
    - the libraries a Rust GUI opens at run time (winit's Wayland and EGL): `strings target/release/<bin> | grep -oE
      'lib[a-z0-9_-]+\.so\.[0-9]+'` lists them; write them as `libwayland-client.so.0()(64bit)` so dnf picks the package.
 5. A window on Wayland gets its icon through its app id: name the desktop file and the icon after it.
+6. A package that bundles its own runtime (a Godot .NET export) sets `auto_requires = false`. Otherwise rpmbuild
+   scans the bundled files and demands `mono(...)` capabilities and libraries no Fedora package provides, and the
+   package cannot be installed.
 
 The build commands lay the files out in a staging tree as they will sit under `/`; `rpm.py` writes a minimal
 spec around that tree and runs rpmbuild.

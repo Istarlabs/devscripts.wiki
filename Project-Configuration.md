@@ -26,6 +26,8 @@ AndroidSdkDirectory = "~/Android/Sdk"   # build needs from this machine (a MAUI 
 [rust]                              # rust.py
 binary = "av1-convert"
 install_root = "~/.local"
+licenses = "app_licenses.json"      # optional: `rust.py licenses` writes the dependency licence list an About
+                                    # page shows; `verify` fails while it is stale (`licenses --check`)
 [rust.service_menu]                 # optional: menus `install` generates (format: servicemenu.py)
 definitions = ["dolphin/av1-convert.menu.toml"]   # each becomes <name>.desktop
 directory = "~/.local/share/kio/servicemenus"
@@ -41,6 +43,10 @@ install_root = "~/.local"           # becomes CMAKE_INSTALL_PREFIX
 # sanitize = true                   # a reader of files from outside: `verify` also runs the tests under ASan + UBSan
 # sanitize_suppressions = "Scripts/lsan.supp"   # leaks that are not the project's (a Qt or KDE library's own)
 [cpp.service_menu]                  # same shape as rust's
+[cpp.run]                           # `cpp.py run`
+# path = ["~/dev/projects/rust/gputaskman-rs/target/debug"]   # in front of PATH: a helper program built
+                                    # next door instead of the installed one; `run --installed` leaves it out,
+                                    # `run --path DIR` adds one for a single call
 [cpp.fuzz]                          # `cpp.py fuzz`: libFuzzer over CMake targets the project defines
 # targets = ["fuzz_reader"]         # CMake target names
 # option = "BUILD_FUZZING"          # the CMake option that adds them (default BUILD_FUZZING)
@@ -50,10 +56,12 @@ install_root = "~/.local"           # becomes CMAKE_INSTALL_PREFIX
 name = "gputaskman"
 summary = "..."
 license = "MIT"
-version_file = "Cargo.toml"         # Cargo.toml, CMakeLists.txt or a .csproj/.props
+version_file = "Cargo.toml"         # Cargo.toml, CMakeLists.txt or a .csproj/.props; a .csproj without <Version>
+                                    # asks Nerdbank.GitVersioning (version.json + git height)
 build = ["cargo build --release"]   # shell commands; {stage} is the tree laid out as on the target system
 files = { "target/release/gputaskman" = "/usr/bin/gputaskman" }
 requires = ["kf6-kirigami"]         # what rpmbuild cannot see itself: QML modules, a .NET runtime
+# auto_requires = false             # no dependency scan: a package that bundles its runtime (a Godot .NET export)
 
 [nuget]                             # a library that publishes itself: `dotnet.py publish` packs every project with a <PackageId>, one version for all
 feed = "https://api.nuget.org/v3/index.json"   # the official feed; versions come from its flat container
@@ -107,8 +115,14 @@ satellite_languages = ["de", "fr"]
 [i18n]                              # Qt/KDE or Rust: i18n.py
 domain = "mydialog"                  # the .pot/.po basename, and setApplicationDomain()
 languages = ["de"]                  # without the source language: the i18n() argument is English
-flavour = "kde"                     # optional: "rust" reads .rs with xgettext's Rust parser
+flavour = "kde"                     # optional: "kde" (default), "rust" (.rs, xgettext's Rust parser), "slint"
+                                    # (@tr() in .slint, through slint-tr-extractor), or a list of them:
+                                    # ["slint", "rust"] extracts each and joins them into the one .pot
 sources = ["src"]                   # optional
+po_dir = "po"                       # optional
+po_subdir = "LC_MESSAGES"           # optional: <po_dir>/<lang>/<po_subdir>/<domain>.po, the layout Slint bundles
+extract_args = ["--no-default-translation-context"]   # optional, handed to the extractor; with several
+                                    # flavours a table, one list each ({ slint = [...] })
 bugs_address = "..."                # optional, into the .pot header
 
 [spdx]                              # spdx.py
@@ -119,6 +133,8 @@ licence = "AGPL-3.0-or-later"
 registry = "registry.example.invalid"
 ssh_host = "deploy-host"
 unit = "medialibrary"
+# together = ["dev"]                # targets deployed with the host: a plain `deploy` builds once and pushes and
+                                    # restarts them all in parallel (`--alone`: the host only)
 # A second server: `deploy.py deploy --target production`. Every key but the registry may be overridden;
 # `tunnel = "5000:localhost:5000"` opens an SSH tunnel (ssh -L) for the push and the tag listing, and
 # makes the push and the pull on the server skip TLS verification, as the registry is plain HTTP on loopback.
